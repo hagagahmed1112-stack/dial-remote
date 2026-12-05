@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FF0A0B0D</color>
+    <color name="shell">#FF131417</color>
+    <color name="glow">#FF8FDCFF</color>
+    <color name="icon_bg">#FF141518</color>
+</resources>

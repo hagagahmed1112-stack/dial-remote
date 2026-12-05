@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNumber = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+
+android {
+    namespace 'app.dialremote'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.dialremote'
+        minSdk 28          // Bluetooth HID device mode needs Android 9+
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.0.${runNumber}"
+    }
+
+    // One fixed key so every new build installs over the old one.
+    // It only identifies this hobby app for sideloading; it is not a store key.
+    signingConfigs {
+        shared {
+            storeFile file('dial-remote.keystore')
+            storePassword 'dialremote'
+            keyAlias 'dialremote'
+            keyPassword 'dialremote'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.shared
+        }
+        debug {
+            signingConfig signingConfigs.shared
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // The app shows the same page as the web version: /web/index.html
+    sourceSets {
+        main {
+            assets.srcDirs += ['../../web']
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

@@ -1,0 +1,12 @@
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+# Python
+__pycache__/
+*.pyc
+# receiver settings (holds the PIN)
+receiver/dial_config.json
