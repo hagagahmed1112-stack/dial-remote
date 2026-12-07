@@ -239,11 +239,11 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       </ol>
       <h3><span>On the phone</span></h3>
       <ol start="4">
-        <li>Open this page in Chrome on Android from an https link (inside the Claude preview Bluetooth may be blocked). Then use Chrome’s menu → “Add to Home screen”.</li>
+        <li>Open <a href="https://hagagahmed1112-stack.github.io/dial-remote/">hagagahmed1112-stack.github.io/dial-remote</a> in Chrome on Android, or in Bluefy on iPhone. Inside Claude Bluetooth is always blocked. Then add it to your Home screen.</li>
         <li>Turn on Bluetooth (and location on some phones), tap <b>Connect</b> and pick <b>Dial Remote</b> or the computer’s name.</li>
         <li>Enter the PIN in Actions → Computer PIN.</li>
       </ol>
-      <div class="note"><b>iPhone:</b> Safari and Chrome on iPhone don’t support Web Bluetooth. Use the Bluefy browser.<br><b>Mac:</b> allow Terminal in System Settings → Privacy &amp; Security → Accessibility for the trackpad and keyboard.<br><b>Safety:</b> shut down and restart need a long press on the centre button.</div>
+      <div class="note"><b>iPhone:</b> Safari and Chrome on iPhone don’t support Web Bluetooth. Use the Bluefy browser, and allow it in iPhone Settings → Bluefy → Bluetooth.<br><b>No computer in the list?</b> dial_receiver.py must be running on it, and only one phone can be connected at a time.<br><b>Mac:</b> allow Terminal in System Settings → Privacy &amp; Security → Accessibility for the trackpad and keyboard.<br><b>Safety:</b> shut down and restart need a long press on the centre button.</div>
     </div>
   </div>
 </div>
@@ -629,7 +629,9 @@ function buzz(k){
 }
 
 /* ---------- connection state (shared) ---------- */
-let connState='off',btOK=!!navigator.bluetooth,rxOS='';
+let connState='off',btOK=!!navigator.bluetooth,btOff=false,rxOS='';
+/* inside Claude's viewer the page is in a sandboxed frame, where Web Bluetooth is never allowed */
+const FRAMED=!HIDMODE&&(()=>{try{return window.self!==window.top}catch(_){return true}})();
 let hid={bt:'none',state:HIDMODE?'starting':'off',host:null,perm:true},autoTried=false;
 const RXOS={Windows:'windows',Darwin:'mac',Linux:'linux'};
 const led=$('#led'),cName=$('#cName'),cSub=$('#cSub'),connBtn=$('#connBtn');
@@ -649,7 +651,9 @@ function subLine(s){
     if(!hid.perm)return 'Allow the Bluetooth permission';
     return 'Tap Connect to pick a device';
   }
-  return btOK?'Tap Connect and pick your computer':'Bluetooth isn’t available here, see Help';
+  if(FRAMED)return 'Bluetooth is blocked inside Claude. Open the full link, see Help';
+  if(!btOK)return 'Bluetooth isn’t available in this browser, see Help';
+  return btOff?'Turn Bluetooth on, then tap Connect':'Tap Connect and pick your computer';
 }
 function setConn(s,name){
   connState=s;['#led','#padLed','#kbLed'].forEach(q=>{$(q).className='led '+s});
@@ -819,7 +823,7 @@ async function connect(){
   }catch(e){
     dev=null;cmdC=null;inpC=null;clearOut();setConn('off');
     if(e&&e.name==='NotFoundError'&&/cancel/i.test(e.message||''))return;
-    if(e&&(e.name==='SecurityError'||e.name==='NotAllowedError')){btOK=false;setConn('off');openSheet('helpSheet');toast('Bluetooth is blocked on this page. Open the app from its own link','bad');return}
+    if(e&&(e.name==='SecurityError'||e.name==='NotAllowedError')){if(FRAMED)btOK=false;setConn('off');openSheet('helpSheet');toast(FRAMED?'Bluetooth is blocked inside Claude. Open the full link in Help':'Bluetooth permission was refused. Allow it for this browser and try again','bad');return}
     if(e&&e.name==='NotFoundError'){toast('Computer not found. Is dial_receiver.py running?','bad');return}
     toast('Couldn’t connect: '+((e&&e.message)||e),'bad');
   }
@@ -1192,10 +1196,13 @@ window.onAndroidBack=()=>{if(anySheet()){closeSheets();return true}if(!pad.hidde
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(anySheet())closeSheets();else closeOverlay()});
 
 function envLine(){
-  $('#env').textContent=HIDMODE?'Android app: the phone works as a Bluetooth keyboard, mouse and media remote.':btOK?'This browser supports Web Bluetooth ✓':'Bluetooth isn’t available here right now: it’s off on this phone, or this browser or page doesn’t allow it (see step 4).';
+  $('#env').textContent=HIDMODE?'Android app: the phone works as a Bluetooth keyboard, mouse and media remote.'
+    :FRAMED?'You’re inside Claude’s preview, where Bluetooth is always blocked. Open the full link in step 4.'
+    :!btOK?'This browser has no Web Bluetooth. Use Chrome on Android or Bluefy on iPhone.'
+    :btOff?'Bluetooth looks off. Turn it on (on iPhone also allow it under Settings → Bluefy).':'This browser supports Web Bluetooth ✓';
   $('#helpApp').hidden=!HIDMODE;$('#helpWeb').hidden=HIDMODE;
 }
-if(!HIDMODE&&navigator.bluetooth&&navigator.bluetooth.getAvailability){navigator.bluetooth.getAvailability().then(ok=>{if(!ok){btOK=false;if(connState==='off')setConn('off');envLine()}}).catch(()=>{})}
+if(!HIDMODE&&navigator.bluetooth&&navigator.bluetooth.getAvailability){navigator.bluetooth.getAvailability().then(ok=>{if(!ok){btOff=true;if(connState==='off')setConn('off');envLine()}}).catch(()=>{})}
 
 setGlow(S.glow);buildDisc();jump(0);setConn('off');envLine();
 if(HIDMODE){
