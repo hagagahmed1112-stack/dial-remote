@@ -42,7 +42,7 @@ Every push to `main` builds a new APK with GitHub Actions and publishes it as a 
    ```
 
    It prints a 4-digit PIN. On a Mac allow Terminal under System Settings → Privacy & Security → Accessibility.
-2. On the phone: open `web/index.html` from an https link in Chrome, tap **Connect**, pick **Dial Remote**, and enter the PIN under Actions.
+2. On the phone: open **https://hagagahmed1112-stack.github.io/dial-remote/** in Chrome, tap **Connect**, pick **Dial Remote**, and enter the PIN under Actions. Every push to `main` republishes this page from `web/index.html` (via the `gh-pages` branch).
 
 ## Layout
 

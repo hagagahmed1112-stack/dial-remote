@@ -34,6 +34,21 @@ jobs:
           name: DialRemote-apk
           path: DialRemote.apk
 
+      - name: Publish the browser version to the gh-pages branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/site
+          cp web/index.html receiver/dial_receiver.py /tmp/site/
+          touch /tmp/site/.nojekyll
+          cd /tmp/site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Browser version from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
       - name: Publish it as a release
         uses: softprops/action-gh-release@v2
         with:
